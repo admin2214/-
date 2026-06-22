@@ -1,0 +1,22 @@
+{
+  "name": "little-flower",
+  "private": true,
+  "description": "送你一朵小红花 — 带情绪交互的在线刷题软件",
+  "workspaces": [
+    "packages/shared",
+    "packages/server",
+    "packages/web"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:web\"",
+    "dev:server": "npm -w packages/server run dev",
+    "dev:web": "npm -w packages/web run dev",
+    "build": "npm -w packages/shared run build && npm -w packages/server run build && npm -w packages/web run build",
+    "db:migrate": "npm -w packages/server run db:migrate",
+    "db:seed": "npm -w packages/server run db:seed"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3"
+  }
+}
