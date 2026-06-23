@@ -13,10 +13,16 @@ interface ExamState {
   /** 已答数量 */
   answeredCount: number
   startedAt: string | null
+  /** 考试时间限制(秒) */
+  timeLimitSec: number
+  /** 及格分数 */
+  passScore: number
   /** 考试结果 */
   result: SubmitExamResponse | null
   /** 是否正在考试 */
   active: boolean
+  /** 加载错误 */
+  error: string | null
 
   start: (bankId: number) => Promise<void>
   selectAnswer: (questionId: number, answer: string) => void
@@ -36,22 +42,32 @@ export const useExamStore = create<ExamState>((set, get) => ({
   answers: new Map(),
   answeredCount: 0,
   startedAt: null,
+  timeLimitSec: 2700,
+  passScore: 60,
   result: null,
   active: false,
+  error: null,
 
   start: async (bankId: number) => {
-    const data = await startExam(bankId)
-    set({
-      examId: data.examId,
-      questions: data.questions,
-      total: data.total,
-      currentIndex: 0,
-      answers: new Map(),
-      answeredCount: 0,
-      startedAt: data.startedAt,
-      result: null,
-      active: true,
-    })
+    try {
+      set({ error: null })
+      const data = await startExam(bankId)
+      set({
+        examId: data.examId,
+        questions: data.questions,
+        total: data.total,
+        currentIndex: 0,
+        answers: new Map(),
+        answeredCount: 0,
+        startedAt: data.startedAt,
+        timeLimitSec: data.timeLimitSec || 2700,
+        passScore: data.passScore || 60,
+        result: null,
+        active: true,
+      })
+    } catch (e) {
+      set({ error: (e as Error).message || '生成考卷失败，请重试' })
+    }
   },
 
   selectAnswer: (questionId: number, answer: string) => {
@@ -107,8 +123,11 @@ export const useExamStore = create<ExamState>((set, get) => ({
       answers: new Map(),
       answeredCount: 0,
       startedAt: null,
+      timeLimitSec: 2700,
+      passScore: 60,
       result: null,
       active: false,
+      error: null,
     })
   },
 }))

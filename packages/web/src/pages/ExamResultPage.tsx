@@ -50,7 +50,8 @@ export function ExamResultPage() {
     )
   }
 
-  const passed = result.score >= 60
+  const passScore = location.state?.passScore || 60
+  const passed = result.score >= passScore
   const formatTime = (s: number) => `${Math.floor(s / 60)}分${s % 60}秒`
 
   return (
@@ -70,7 +71,7 @@ export function ExamResultPage() {
         </div>
         <div className="flex items-center gap-2 mt-4">
           <Award className={`w-6 h-6 ${passed ? 'text-amber-400' : 'text-base-content/30'}`} />
-          <span className="text-xl font-cute">{passed ? '恭喜通过！' : '继续加油！'}</span>
+          <span className="text-xl font-cute">{passed ? `恭喜通过！(${passScore}分及格)` : `继续加油！(${passScore}分及格)`}</span>
         </div>
       </motion.div>
 

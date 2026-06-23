@@ -1,6 +1,23 @@
 /** 题目类型 */
 export type QuestionType = 'single' | 'multiple' | 'judge'
 
+/** 练习模式 */
+export type PracticeMode = 'sequential' | 'random'
+
+/** 练习风格 */
+export type PracticeStyle = 'exam' | 'review'
+
+/** 题目范围 */
+export type PracticeScope = 'all' | 'errors' | 'favorites'
+
+/** 练习配置 */
+export interface PracticeOptions {
+  mode: PracticeMode
+  style: PracticeStyle
+  scope: PracticeScope
+  count: number // 每组题数，0 表示全部
+}
+
 /** 单道题目 */
 export interface Question {
   id: number
@@ -15,6 +32,7 @@ export interface Question {
   explanation: string
   /** 知识点标签 */
   tags: string[]
+  difficulty: number
   createdAt: string
 }
 
@@ -49,4 +67,26 @@ export interface UploadPreview {
   questions: ParsedQuestion[]
   answerMatch?: AnswerMatchResult
   fileName: string
+}
+
+/** 收藏题目 */
+export interface FavoriteItem {
+  id: number
+  questionId: number
+  question: Question
+  createdAt: string
+}
+
+/** 刷题会话 */
+export interface PracticeSession {
+  id: number
+  bankId: number
+  mode: PracticeMode
+  style: PracticeStyle
+  scope: PracticeScope
+  totalCount: number
+  completedCount: number
+  correctCount: number
+  startedAt: string
+  finishedAt: string | null
 }

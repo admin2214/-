@@ -1,34 +1,83 @@
-import { useEffect, useCallback, useRef } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useEffect, useCallback, useRef, useState } from 'react'
+import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useQuestionStore } from '@/stores/question-store'
 import { useEmotionStore } from '@/stores/emotion-store'
 import { submitAnswer } from '@/api/quiz'
+import { addFavorite, removeFavorite } from '@/api/favorites'
 import { QuestionCard } from '@/components/quiz/QuestionCard'
 import { QuizNav } from '@/components/quiz/QuizNav'
 import { ProgressBar } from '@/components/quiz/ProgressBar'
 import { EmotionToast } from '@/components/emotion/EmotionToast'
-import { ChevronLeft, Loader2 } from 'lucide-react'
+import { ChevronLeft, Loader2, AlertTriangle, RefreshCw } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
+import type { Question } from '@little-flower/shared'
 
 export function QuizPage() {
   const { bankId } = useParams<{ bankId: string }>()
   const navigate = useNavigate()
+  const location = useLocation()
   const store = useQuestionStore()
   const { quizFeedback, fetchQuizFeedback, clearQuizFeedback } = useEmotionStore()
   const feedbackTimer = useRef<ReturnType<typeof setTimeout>>()
 
+  const navState = location.state as {
+    questions?: Question[]
+    total?: number
+    style?: string
+    mode?: string
+    sessionId?: number
+  } | null
+
   useEffect(() => {
-    if (bankId) store.loadQuestions(Number(bankId))
+    // 优先使用 navigation state 传来的题目（从 PracticeSetupPage 进入）
+    if (navState?.questions && navState.questions.length > 0) {
+      store.initFromQuestions(navState.questions, { style: navState.style, mode: navState.mode })
+    } else if (bankId) {
+      // 兼容直接 URL 访问
+      store.loadQuestions(Number(bankId))
+    }
     return () => { store.reset() }
   }, [bankId])
 
   const currentQuestion = store.questions[store.currentIndex]
 
-  const handleSelectOption = (option: string) => {
-    if (!store.submitted) {
-      // 从选项文本开头提取字母（如 "A. xxx" → "A"）
-      const letter = option.match(/^([A-D])/)?.[1] || option
-      store.selectAnswer(letter)
+  // 计算已提交答案的题目索引集合
+  const answeredIndices = new Set(
+    store.questions
+      .map((q, i) => (store.records[q.id]?.submitted ? i : -1))
+      .filter(i => i >= 0)
+  )
+
+  const isReviewMode = store.style === 'review'
+
+  // 收藏状态
+  const [favoritesSet, setFavoritesSet] = useState<Set<number>>(new Set())
+  const currentFavorited = currentQuestion ? favoritesSet.has(currentQuestion.id) : false
+
+  const handleToggleFavorite = async () => {
+    if (!currentQuestion) return
+    if (currentFavorited) {
+      await removeFavorite(currentQuestion.id)
+      setFavoritesSet(prev => { const next = new Set(prev); next.delete(currentQuestion.id); return next })
+    } else {
+      await addFavorite(currentQuestion.id)
+      setFavoritesSet(prev => { const next = new Set(prev); next.add(currentQuestion.id); return next })
+    }
+  }
+
+  const handleSelectOption = async (option: string) => {
+    if (store.submitted) return
+    // 从选项文本开头提取字母（如 "A. xxx" → "A"）
+    const letter = option.match(/^([A-D])/)?.[1] || option
+    store.selectAnswer(letter)
+
+    // 背题模式：选择后立即提交
+    if (isReviewMode) {
+      const result = await submitAnswer(currentQuestion!.id, letter, 'normal')
+      store.submitAnswer(result)
+      await fetchQuizFeedback(result.isCorrect, result.isCorrect ? store.correctStreak + 1 : 0)
+      if (feedbackTimer.current) clearTimeout(feedbackTimer.current)
+      feedbackTimer.current = setTimeout(() => clearQuizFeedback(), 3000)
     }
   }
 
@@ -67,6 +116,22 @@ export function QuizPage() {
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
   }, [store.currentIndex, store.selectedAnswer, store.submitted, currentQuestion])
+
+  if (store.error) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20">
+        <AlertTriangle className="w-12 h-12 text-error mb-4" />
+        <p className="text-error font-medium mb-2">加载题目失败</p>
+        <p className="text-sm text-base-content/50 mb-4">{store.error}</p>
+        <button
+          className="btn btn-primary"
+          onClick={() => { if (bankId) store.loadQuestions(Number(bankId)) }}
+        >
+          <RefreshCw className="w-4 h-4" /> 重试
+        </button>
+      </div>
+    )
+  }
 
   if (store.questions.length === 0) {
     return (
@@ -110,6 +175,9 @@ export function QuizPage() {
               explanation={store.explanation}
               onSelect={handleSelectOption}
               onSubmit={handleSubmit}
+              reviewMode={isReviewMode}
+              isFavorited={currentFavorited}
+              onToggleFavorite={handleToggleFavorite}
             />
           )}
         </motion.div>
@@ -125,6 +193,7 @@ export function QuizPage() {
         hasPrev={store.currentIndex > 0}
         hasNext={store.currentIndex < store.total - 1}
         submitted={store.submitted}
+        answeredIndices={answeredIndices}
       />
 
       {/* 情绪反馈 Toast */}

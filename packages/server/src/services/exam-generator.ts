@@ -1,4 +1,4 @@
-import { getQuestionsByBank } from './question-bank.js'
+import { getQuestionIdsByBank, getQuestionsByIds } from './question-bank.js'
 
 /** Fisher-Yates 洗牌算法 */
 function shuffle<T>(arr: T[]): T[] {
@@ -12,20 +12,27 @@ function shuffle<T>(arr: T[]): T[] {
 
 /**
  * 生成模拟考试题目列表
- * 随机抽取 min(100, 题库总数) 道题，打乱顺序
+ * 先查 ID 再随机抽取，最后批量加载完整题目——避免对全库题目做 JSON 解析
  */
-export function generateExamQuestions(bankId: number) {
-  const allQuestions = getQuestionsByBank(bankId)
+export function generateExamQuestions(bankId: number, questionCount = 100) {
+  // 第一步：只查 ID（轻量，无 JSON 解析）
+  const allIds = getQuestionIdsByBank(bankId)
 
-  if (allQuestions.length === 0) {
+  if (allIds.length === 0) {
     throw new Error('题库为空，无法生成考试')
   }
 
-  const count = Math.min(100, allQuestions.length)
-  const selected = shuffle(allQuestions).slice(0, count)
+  // 第二步：洗牌 + 截取
+  const count = Math.min(questionCount, allIds.length)
+  const selectedIds = shuffle(allIds).slice(0, count)
+
+  // 第三步：按选中 ID 批量加载完整题目，并按洗牌顺序排列
+  const questions = getQuestionsByIds(selectedIds)
+  const idOrder = new Map(selectedIds.map((id, i) => [id, i]))
+  questions.sort((a, b) => (idOrder.get(a.id) || 0) - (idOrder.get(b.id) || 0))
 
   return {
-    questions: selected,
+    questions,
     total: count,
   }
 }

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getErrorBook, toggleMastered } from '@/api/error-book'
 import type { ErrorBookItem, ErrorStats } from '@little-flower/shared'
-import { BookX, CheckCircle2, RefreshCw, TrendingUp, Loader2 } from 'lucide-react'
+import { BookX, CheckCircle2, RefreshCw, Loader2, Play } from 'lucide-react'
 
 export function ErrorBookPage() {
   const navigate = useNavigate()
@@ -31,8 +31,32 @@ export function ErrorBookPage() {
     loadData()
   }
 
-  const handleRedo = (bankId: number, sortOrder: number) => {
-    navigate(`/quiz/${bankId}`)
+  // 直接跳转到指定题目
+  const handleViewQuestion = (item: ErrorBookItem) => {
+    const q = item.question
+    // 加载单道题到刷题页面
+    navigate(`/quiz/${q.bankId}`, {
+      state: {
+        questions: [q],
+        total: 1,
+        style: 'review',
+        mode: 'sequential',
+      },
+    })
+  }
+
+  // 错题重练：加载所有错题到刷题页面
+  const handleRedoErrors = () => {
+    const qs = items.map(i => i.question)
+    if (qs.length === 0) return
+    navigate(`/quiz/${qs[0].bankId}`, {
+      state: {
+        questions: qs,
+        total: qs.length,
+        style: 'review',
+        mode: 'sequential',
+      },
+    })
   }
 
   return (
@@ -72,17 +96,24 @@ export function ErrorBookPage() {
         </div>
       )}
 
-      {/* 筛选 */}
-      <div className="flex gap-2">
-        {(['unmastered', 'mastered', 'all'] as const).map(f => (
-          <button
-            key={f}
-            className={`btn btn-sm ${filter === f ? 'btn-primary' : 'btn-outline'}`}
-            onClick={() => setFilter(f)}
-          >
-            {f === 'unmastered' ? '未掌握' : f === 'mastered' ? '已掌握' : '全部'}
+      {/* 错题重练 + 筛选 */}
+      <div className="flex items-center justify-between">
+        <div className="flex gap-2">
+          {(['unmastered', 'mastered', 'all'] as const).map(f => (
+            <button
+              key={f}
+              className={`btn btn-sm ${filter === f ? 'btn-primary' : 'btn-outline'}`}
+              onClick={() => setFilter(f)}
+            >
+              {f === 'unmastered' ? '未掌握' : f === 'mastered' ? '已掌握' : '全部'}
+            </button>
+          ))}
+        </div>
+        {items.length > 0 && (
+          <button className="btn btn-sm btn-warning" onClick={handleRedoErrors}>
+            <Play className="w-3.5 h-3.5" /> 错题重练
           </button>
-        ))}
+        )}
       </div>
 
       {/* 错题列表 */}

@@ -39,3 +39,13 @@ export interface SubmitExamResponse {
   durationSec: number
   details: ExamDetail[]
 }
+
+/** 考试配置 */
+export interface ExamConfig {
+  id?: number
+  bankId: number
+  timeLimitSec: number
+  /** 考试题目数量，由系统根据题库大小自动计算（上限 100 题） */
+  questionCount: number
+  passScore: number
+}

@@ -1,9 +1,10 @@
 import { Link, useLocation } from 'react-router-dom'
-import { Home, BookOpen, PenLine, BookX, Upload } from 'lucide-react'
+import { Home, FileText, BookX, Upload } from 'lucide-react'
 
 const navItems = [
   { to: '/', icon: Home, label: '首页' },
   { to: '/upload', icon: Upload, label: '题库' },
+  { to: '/exam-history', icon: FileText, label: '考试' },
   { to: '/error-book', icon: BookX, label: '错题本' },
 ]
 

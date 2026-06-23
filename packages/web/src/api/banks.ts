@@ -1,5 +1,5 @@
 import { apiGet, apiPost, apiDelete, apiUpload } from './client'
-import type { QuestionBank, Question, UploadPreview } from '@little-flower/shared'
+import type { QuestionBank, Question, UploadPreview, PracticeOptions } from '@little-flower/shared'
 
 export async function uploadPreview(file: File): Promise<UploadPreview> {
   const fd = new FormData()
@@ -32,4 +32,14 @@ export async function getQuestions(bankId: number): Promise<{ questions: Questio
 
 export async function getQuestionBySort(bankId: number, sortOrder: number): Promise<{ question: Question }> {
   return apiGet(`/quiz/${bankId}/question/${sortOrder}`)
+}
+
+export async function startPractice(bankId: number, options: PracticeOptions): Promise<{
+  sessionId: number
+  questions: Question[]
+  total: number
+  style: string
+  mode: string
+}> {
+  return apiPost(`/practice/${bankId}/start`, options)
 }

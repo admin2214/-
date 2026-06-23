@@ -54,9 +54,35 @@ export async function initDb() {
       correct_answer TEXT NOT NULL,
       explanation TEXT DEFAULT '',
       tags TEXT DEFAULT '[]',
+      difficulty INTEGER NOT NULL DEFAULT 3,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
     CREATE INDEX IF NOT EXISTS idx_questions_bank ON questions(bank_id, sort_order);
+    CREATE TABLE IF NOT EXISTS favorites (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      question_id INTEGER NOT NULL UNIQUE REFERENCES questions(id) ON DELETE CASCADE,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS practice_sessions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      bank_id INTEGER NOT NULL REFERENCES question_banks(id),
+      mode TEXT NOT NULL DEFAULT 'sequential',
+      style TEXT NOT NULL DEFAULT 'exam',
+      scope TEXT NOT NULL DEFAULT 'all',
+      total_count INTEGER NOT NULL,
+      completed_count INTEGER NOT NULL DEFAULT 0,
+      correct_count INTEGER NOT NULL DEFAULT 0,
+      started_at TEXT NOT NULL DEFAULT (datetime('now')),
+      finished_at TEXT
+    );
+    CREATE TABLE IF NOT EXISTS exam_configs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      bank_id INTEGER NOT NULL UNIQUE REFERENCES question_banks(id),
+      time_limit_sec INTEGER NOT NULL DEFAULT 2700,
+      question_count INTEGER NOT NULL DEFAULT 100,
+      pass_score INTEGER NOT NULL DEFAULT 60,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
     CREATE TABLE IF NOT EXISTS answer_records (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       question_id INTEGER NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
@@ -104,6 +130,19 @@ export async function initDb() {
     );
     CREATE UNIQUE INDEX IF NOT EXISTS idx_emotion_logs_unique ON emotion_logs(trigger_type, date_key);
   `)
+
+  // 迁移：检测并补全缺失的列
+  const migrateColumns = () => {
+    const cols = _sqlDb!.exec('PRAGMA table_info(questions)')
+    if (cols.length > 0) {
+      const colNames = cols[0].values.map((r: unknown[]) => r[1])
+      if (!colNames.includes('difficulty')) {
+        _sqlDb!.run('ALTER TABLE questions ADD COLUMN difficulty INTEGER NOT NULL DEFAULT 3')
+        console.log('📌 迁移: 已添加 questions.difficulty 列')
+      }
+    }
+  }
+  migrateColumns()
 
   // 初始化默认用户设置
   const result = _sqlDb.exec('SELECT id FROM user_settings LIMIT 1')

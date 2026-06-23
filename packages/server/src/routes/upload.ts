@@ -58,6 +58,9 @@ function parseQuestionsFromText(text: string): ParsedQuestion[] {
       questionType = 'judge'
     }
 
+    // 去除题干中自带的答案标记，如 "企业物流的最大难点是（C）" → "企业物流的最大难点是（）"
+    questionText = questionText.replace(/[（(]\s*[A-Da-d]\s*[）)]/g, '（）')
+
     questions.push({ questionText, questionType, options, correctAnswer: currentAnswer, explanation })
   }
 

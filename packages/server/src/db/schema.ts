@@ -30,6 +30,7 @@ export const questions = sqliteTable('questions', {
   correctAnswer: text('correct_answer').notNull(),
   explanation: text('explanation').default(''),
   tags: text('tags').default('[]'),
+  difficulty: integer('difficulty').notNull().default(3),
   createdAt: text('created_at').notNull().default(sql`(datetime('now'))`),
 })
 
@@ -76,6 +77,37 @@ export const examDetails = sqliteTable('exam_details', {
   userAnswer: text('user_answer'),
   isCorrect: integer('is_correct'),
   answeredAt: text('answered_at'),
+})
+
+/** 题目收藏 */
+export const favorites = sqliteTable('favorites', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  questionId: integer('question_id').notNull().unique().references(() => questions.id, { onDelete: 'cascade' }),
+  createdAt: text('created_at').notNull().default(sql`(datetime('now'))`),
+})
+
+/** 刷题会话 */
+export const practiceSessions = sqliteTable('practice_sessions', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  bankId: integer('bank_id').notNull().references(() => questionBanks.id),
+  mode: text('mode').notNull().default('sequential'),
+  style: text('style').notNull().default('exam'),
+  scope: text('scope').notNull().default('all'),
+  totalCount: integer('total_count').notNull(),
+  completedCount: integer('completed_count').notNull().default(0),
+  correctCount: integer('correct_count').notNull().default(0),
+  startedAt: text('started_at').notNull().default(sql`(datetime('now'))`),
+  finishedAt: text('finished_at'),
+})
+
+/** 考试配置 */
+export const examConfigs = sqliteTable('exam_configs', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  bankId: integer('bank_id').notNull().unique().references(() => questionBanks.id),
+  timeLimitSec: integer('time_limit_sec').notNull().default(2700),
+  questionCount: integer('question_count').notNull().default(100),
+  passScore: integer('pass_score').notNull().default(60),
+  updatedAt: text('updated_at').notNull().default(sql`(datetime('now'))`),
 })
 
 /** 情绪触发日志 */

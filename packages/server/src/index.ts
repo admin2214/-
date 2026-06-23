@@ -8,6 +8,7 @@ import { examRoutes } from './routes/exam.js'
 import { errorBookRoutes } from './routes/error-book.js'
 import { userSettingsRoutes } from './routes/user-settings.js'
 import { emotionRoutes } from './routes/emotion.js'
+import { favoritesRoutes } from './routes/favorites.js'
 
 // 先初始化数据库
 await initDb()
@@ -30,6 +31,7 @@ await app.register(examRoutes)
 await app.register(errorBookRoutes)
 await app.register(userSettingsRoutes)
 await app.register(emotionRoutes)
+await app.register(favoritesRoutes)
 
 // 启动
 try {
