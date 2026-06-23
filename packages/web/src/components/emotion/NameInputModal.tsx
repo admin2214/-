@@ -18,12 +18,12 @@ export function NameInputModal({ trigger, onClose }: NameInputModalProps) {
     const name = inputName.trim() || '同学'
     await setName(name)
 
-    // 小星星庆祝
+    // 温暖色调庆祝粒子
     confetti({
       particleCount: 30,
       spread: 60,
       origin: { y: 0.7 },
-      colors: ['#f43f5e', '#fbbf24', '#ec4899'],
+      colors: ['#f43f5e', '#fbbf24', '#ec4899', '#ff6b6b'],
     })
 
     onClose()
@@ -37,8 +37,8 @@ export function NameInputModal({ trigger, onClose }: NameInputModalProps) {
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 200, damping: 15 }}
       >
-        <Flower2 className="w-16 h-16 text-flower-500 mx-auto mb-4 animate-float" />
-        <h3 className="font-cute text-xl mb-3">{trigger.modalTitle}</h3>
+        <Flower2 className="w-16 h-16 text-warm-500 mx-auto mb-4 animate-float" />
+        <h3 className="font-display text-xl mb-3 text-base-content">{trigger.modalTitle}</h3>
         <p className="text-base-content/70 whitespace-pre-line leading-relaxed mb-6 text-sm">
           {trigger.modalBody}
         </p>
@@ -51,7 +51,7 @@ export function NameInputModal({ trigger, onClose }: NameInputModalProps) {
           onKeyDown={e => e.key === 'Enter' && handleConfirm()}
           autoFocus
         />
-        <button className="btn btn-primary btn-wide" onClick={handleConfirm}>
+        <button className="btn btn-primary btn-wide font-display" onClick={handleConfirm}>
           {trigger.buttonText}
         </button>
       </motion.div>

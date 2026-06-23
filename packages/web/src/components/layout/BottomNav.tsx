@@ -13,7 +13,7 @@ export function BottomNav() {
 
   return (
     <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/90 backdrop-blur border-t border-base-200">
-      <div className="flex justify-around items-center h-16 px-2">
+      <div className="flex justify-around items-center h-16 px-2 safe-area-bottom">
         {navItems.map(({ to, icon: Icon, label }) => {
           const active = location.pathname === to ||
             (to !== '/' && location.pathname.startsWith(to))
@@ -21,10 +21,10 @@ export function BottomNav() {
             <Link
               key={to}
               to={to}
-              className={`flex flex-col items-center gap-1 px-3 py-1 rounded-lg transition-colors ${
+              className={`flex flex-col items-center gap-1 px-3 py-1 rounded-lg transition-all duration-200 ${
                 active
-                  ? 'text-flower-500'
-                  : 'text-base-content/50 hover:text-base-content'
+                  ? 'text-warm-500 scale-105'
+                  : 'text-base-content/40 hover:text-base-content/70'
               }`}
             >
               <Icon className="w-5 h-5" />

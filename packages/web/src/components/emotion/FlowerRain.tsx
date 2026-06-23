@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react'
 import confetti from 'canvas-confetti'
 import { motion } from 'framer-motion'
+import { FlowerIcon } from '@/components/FlowerIcon'
 
 interface FlowerRainProps {
   onClose: () => void
 }
 
-// 小红花 SVG path（简化五瓣花）
+// 更精致的五瓣小红花 SVG path
 const FLOWER_SVG = 'M 0,-10 C 0,-4 4,-2 6,0 C 4,2 0,4 0,10 C 0,4 -4,2 -6,0 C -4,-2 0,-4 0,-10 Z'
 
 export function FlowerRain({ onClose }: FlowerRainProps) {
@@ -20,12 +21,12 @@ export function FlowerRain({ onClose }: FlowerRainProps) {
       useWorker: false,
     })
 
-    // 自定义小红花形状
     const flowerShape = confetti.shapeFromPath({ path: FLOWER_SVG })
 
     const duration = 15000
     const end = Date.now() + duration
-    const colors = ['#f43f5e', '#ec4899', '#fbbf24', '#ff6b6b', '#ff9ff3']
+    // 温暖调色板
+    const colors = ['#f43f5e', '#ec4899', '#fbbf24', '#ff6b6b', '#ff9f9f', '#ffc2c2']
 
     const frame = () => {
       myConfetti({
@@ -48,15 +49,14 @@ export function FlowerRain({ onClose }: FlowerRainProps) {
 
     frame()
 
-    // 10 秒后自动关闭
     const timer = setTimeout(onClose, 10000)
     return () => clearTimeout(timer)
   }, [onClose])
 
   return (
     <div className="flower-rain-overlay" style={{ pointerEvents: 'auto' }}>
-      {/* 半透明背景 */}
-      <div className="absolute inset-0 bg-black/30" />
+      {/* 半透明暖色背景 */}
+      <div className="absolute inset-0 bg-base-content/20 backdrop-blur-sm" />
 
       {/* canvas 飘落层 */}
       <canvas
@@ -72,12 +72,12 @@ export function FlowerRain({ onClose }: FlowerRainProps) {
         transition={{ delay: 0.5, duration: 0.8, type: 'spring' }}
       >
         <h1
-          className="text-4xl md:text-6xl font-bold text-gray-900 mb-4"
+          className="text-4xl md:text-6xl font-display font-bold text-base-content mb-4 flex items-center justify-center gap-2"
           style={{ textShadow: '0 0 40px rgba(244, 63, 94, 0.3)' }}
         >
-          送你一朵小红花 🌸
+          送你一朵小红花 <FlowerIcon size={48} />
         </h1>
-        <button className="btn btn-primary btn-lg" onClick={onClose}>
+        <button className="btn btn-primary btn-lg font-display" onClick={onClose}>
           谢谢你~
         </button>
       </motion.div>

@@ -17,7 +17,7 @@ export function QuizPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const store = useQuestionStore()
-  const { quizFeedback, fetchQuizFeedback, clearQuizFeedback } = useEmotionStore()
+  const { quizFeedback, fetchQuizFeedback, clearQuizFeedback, startStudyTimer, stopStudyTimer, incrementDailyCorrect } = useEmotionStore()
   const feedbackTimer = useRef<ReturnType<typeof setTimeout>>()
 
   const navState = location.state as {
@@ -36,7 +36,12 @@ export function QuizPage() {
       // 兼容直接 URL 访问
       store.loadQuestions(Number(bankId))
     }
-    return () => { store.reset() }
+    // 开始学习时长追踪
+    startStudyTimer()
+    return () => {
+      store.reset()
+      stopStudyTimer()
+    }
   }, [bankId])
 
   const currentQuestion = store.questions[store.currentIndex]
@@ -75,7 +80,9 @@ export function QuizPage() {
     if (isReviewMode) {
       const result = await submitAnswer(currentQuestion!.id, letter, 'normal')
       store.submitAnswer(result)
-      await fetchQuizFeedback(result.isCorrect, result.isCorrect ? store.correctStreak + 1 : 0)
+      // submitAnswer 已更新 correctStreak，直接使用当前值
+      await fetchQuizFeedback(result.isCorrect, result.isCorrect ? store.correctStreak : 0)
+      if (result.isCorrect) incrementDailyCorrect()
       if (feedbackTimer.current) clearTimeout(feedbackTimer.current)
       feedbackTimer.current = setTimeout(() => clearQuizFeedback(), 3000)
     }
@@ -87,8 +94,9 @@ export function QuizPage() {
     const result = await submitAnswer(currentQuestion.id, store.selectedAnswer, 'normal')
     store.submitAnswer(result)
 
-    // 情绪反馈
-    await fetchQuizFeedback(result.isCorrect, result.isCorrect ? store.correctStreak + 1 : 0)
+    // 情绪反馈（submitAnswer 已更新 correctStreak，直接使用当前值）
+    await fetchQuizFeedback(result.isCorrect, result.isCorrect ? store.correctStreak : 0)
+    if (result.isCorrect) incrementDailyCorrect()
 
     // 自动清除反馈
     if (feedbackTimer.current) clearTimeout(feedbackTimer.current)
@@ -136,7 +144,7 @@ export function QuizPage() {
   if (store.questions.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20">
-        <Loader2 className="w-8 h-8 text-flower-500 animate-spin" />
+        <Loader2 className="w-8 h-8 text-warm-500 animate-spin" />
         <p className="mt-4 text-base-content/60">加载题目中...</p>
       </div>
     )

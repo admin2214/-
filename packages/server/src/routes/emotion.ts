@@ -4,8 +4,13 @@ import { checkEmotion, getQuizFeedback, logEmotionTrigger } from '../services/em
 export async function emotionRoutes(app: FastifyInstance) {
   // 检查情绪触发
   app.get('/api/emotion/check', async () => {
-    const triggers = checkEmotion()
-    return { triggers }
+    try {
+      const triggers = checkEmotion()
+      return { triggers }
+    } catch (err) {
+      console.error('情绪检测失败:', err)
+      return { triggers: [], error: '服务暂时不可用' }
+    }
   })
 
   // 确认情绪弹窗已关闭

@@ -17,7 +17,7 @@ export function ProgressBar({ current, total }: ProgressBarProps) {
           }}
         />
       </div>
-      <span className="text-xs text-base-content/50 font-mono w-16 text-right">
+      <span className="text-xs text-base-content/50 font-mono w-16 text-right tabular-nums">
         {pct}%
       </span>
     </div>

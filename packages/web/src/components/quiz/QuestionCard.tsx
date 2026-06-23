@@ -22,6 +22,29 @@ interface QuestionCardProps {
   onToggleFavorite?: () => void
 }
 
+/** 根据题目序号生成多元化的鼓励文案 */
+function getFeedbackText(isCorrect: boolean, index: number): string {
+  if (isCorrect) {
+    const messages = [
+      '答对了！思路很清晰 ✨',
+      '完全正确！继续保持这个状态 🌟',
+      '太厉害了，这道题难不倒你 💪',
+      '漂亮！就是这么选的 🎯',
+      '没错！稳扎稳打，步步为营 👏',
+    ]
+    return messages[index % messages.length]
+  } else {
+    const messages = [
+      '没关系，看看解析就记住了 📝',
+      '别灰心，每一次错误都是成长 🌱',
+      '这道题有点挑战，下次一定能答对 💡',
+      '放轻松~ 学习就是这样一点一滴积累 🌸',
+      '记下这道题，以后遇到就不会错了 📖',
+    ]
+    return messages[index % messages.length]
+  }
+}
+
 export function QuestionCard({
   question,
   index,
@@ -59,20 +82,26 @@ export function QuestionCard({
     return cls
   }
 
+  const feedbackText = effectiveSubmitted ? getFeedbackText(!!isCorrect, index) : null
+
   return (
     <div className="question-card">
-      {/* 题号 */}
-      <div className="flex items-center justify-between mb-4">
-        <span className="badge badge-primary badge-lg font-cute">
-          第 {index + 1} / {total} 题
+      {/* 题号与类型 */}
+      <div className="flex items-center justify-between mb-5">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-warm-100 text-warm-700 text-sm font-medium">
+          <span className="font-display text-xs">第</span>
+          <span className="tabular-nums font-bold">{index + 1}</span>
+          <span className="text-warm-400">/</span>
+          <span className="tabular-nums">{total}</span>
+          <span className="font-display text-xs">题</span>
         </span>
-        <span className="badge badge-outline text-xs">
+        <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-base-200 text-base-content/50 text-xs">
           {question.questionType === 'single' ? '单选题' : question.questionType === 'judge' ? '判断题' : '多选题'}
         </span>
       </div>
 
-      {/* 题干 */}
-      <h3 className="text-lg font-medium text-base-content mb-6 leading-relaxed">
+      {/* 题干 — 正常字体，端庄清晰，行距宽松 */}
+      <h3 className="text-lg md:text-xl font-normal text-base-content mb-6 leading-relaxed tracking-wide">
         {question.questionText}
       </h3>
 
@@ -88,30 +117,34 @@ export function QuestionCard({
               key={i}
               className={getOptionClass(opt)}
               onClick={() => onSelect(opt)}
-              whileTap={{ scale: 0.98 }}
+              whileTap={{ scale: 0.97 }}
               animate={
                 effectiveSubmitted && isCorrectOpt
-                  ? { scale: [1, 1.05, 1] }
+                  ? { scale: [1, 1.03, 1] }
                   : effectiveSubmitted && isSelected && !isCorrectOpt
-                  ? { x: [-5, 5, -5, 5, 0] }
+                  ? { x: [-3, 3, -3, 3, 0] }
                   : {}
               }
-              transition={{ duration: 0.3 }}
+              transition={{ duration: 0.4, ease: 'easeOut' }}
             >
-              <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${
+              <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 transition-colors ${
                 effectiveSubmitted && isCorrectOpt
-                  ? 'bg-green-500 text-white'
+                  ? 'bg-success text-white shadow-sm shadow-success/30'
                   : effectiveSubmitted && isSelected && !isCorrectOpt
-                  ? 'bg-red-500 text-white'
+                  ? 'bg-error text-white shadow-sm shadow-error/30'
                   : isSelected
-                  ? 'bg-flower-500 text-white'
-                  : 'bg-base-200 text-base-content/60'
+                  ? 'bg-warm-500 text-white shadow-sm shadow-warm-300'
+                  : 'bg-base-200 text-base-content/50'
               }`}>
                 {letter}
               </span>
-              <span className="text-left">{opt.replace(/^[A-D]\.\s*/, '')}</span>
-              {effectiveSubmitted && isCorrectOpt && <CheckCircle2 className="w-5 h-5 text-green-500 ml-auto" />}
-              {effectiveSubmitted && isSelected && !isCorrectOpt && <XCircle className="w-5 h-5 text-red-500 ml-auto" />}
+              <span className="text-left leading-relaxed">{opt.replace(/^[A-D]\.\s*/, '')}</span>
+              {effectiveSubmitted && isCorrectOpt && (
+                <CheckCircle2 className="w-5 h-5 text-success ml-auto shrink-0" />
+              )}
+              {effectiveSubmitted && isSelected && !isCorrectOpt && (
+                <XCircle className="w-5 h-5 text-error ml-auto shrink-0" />
+              )}
             </motion.button>
           )
         })}
@@ -120,7 +153,7 @@ export function QuestionCard({
       {/* 提交按钮（做题模式才显示） */}
       {!isExam && !reviewMode && !submitted && (
         <button
-          className="btn btn-primary w-full mt-6"
+          className="btn btn-primary w-full mt-6 font-display tracking-wide"
           disabled={!selectedAnswer}
           onClick={onSubmit}
         >
@@ -128,43 +161,64 @@ export function QuestionCard({
         </button>
       )}
 
-      {/* 解析 */}
+      {/* 解析 — 温暖底色 */}
       {effectiveSubmitted && explanation && (
         <motion.div
-          className="mt-4 p-4 bg-base-200 rounded-xl"
+          className="mt-5 p-4 bg-warm-50 rounded-xl border border-warm-100"
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: 'auto' }}
+          transition={{ duration: 0.3, ease: 'easeOut' }}
         >
-          <div className="flex items-center gap-2 mb-1">
-            <HelpCircle className="w-4 h-4 text-info" />
-            <span className="text-sm font-cute">解析</span>
+          <div className="flex items-center gap-2 mb-2">
+            <HelpCircle className="w-4 h-4 text-warm-500" />
+            <span className="text-sm font-display text-warm-700">题目解析</span>
           </div>
-          <p className="text-sm text-base-content/70">{explanation}</p>
+          <p className="text-sm text-base-content/70 leading-relaxed">{explanation}</p>
         </motion.div>
       )}
 
-      {/* 答题结果提示 */}
-      {effectiveSubmitted && (
+      {/* 答题结果提示 — 温暖鼓励风格 */}
+      {effectiveSubmitted && feedbackText && (
         <motion.div
-          className={`mt-4 p-3 rounded-xl text-center font-cute ${
-            isCorrect ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'
+          className={`mt-4 p-4 rounded-xl text-center ${
+            isCorrect
+              ? 'bg-success/10 border border-success/20'
+              : 'bg-warm-50 border border-warm-200'
           }`}
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.1 }}
         >
-          {isCorrect ? '🎉 太棒了，回答正确！' : `😅 正确答案是 ${correctAnswer}，记住这道题哦~`}
+          <p className={`font-display text-base ${isCorrect ? 'text-success' : 'text-warm-700'}`}>
+            {feedbackText}
+          </p>
+          {!isCorrect && (
+            <p className="text-sm text-base-content/50 mt-1">
+              正确答案：<span className="font-bold text-warm-600">{correctAnswer}</span>
+            </p>
+          )}
         </motion.div>
       )}
 
-      {/* 收藏按钮 */}
+      {/* 收藏按钮 — 温暖的动画反馈 */}
       {effectiveSubmitted && onToggleFavorite && (
-        <button
-          className={`btn btn-sm mt-3 w-full ${isFavorited ? 'btn-error btn-outline' : 'btn-ghost'}`}
+        <motion.button
+          className={`btn btn-sm mt-3 w-full transition-all duration-300 ${
+            isFavorited
+              ? 'bg-warm-100 text-warm-600 border-warm-200 hover:bg-warm-200'
+              : 'btn-ghost text-base-content/40 hover:text-warm-500'
+          }`}
           onClick={onToggleFavorite}
+          whileTap={{ scale: 0.95 }}
         >
-          <Heart className={`w-4 h-4 ${isFavorited ? 'fill-current' : ''}`} />
-          {isFavorited ? '已收藏' : '收藏此题'}
-        </button>
+          <motion.span
+            animate={isFavorited ? { scale: [1, 1.3, 1] } : {}}
+            transition={{ duration: 0.3 }}
+          >
+            <Heart className={`w-4 h-4 ${isFavorited ? 'fill-warm-500 text-warm-500' : ''}`} />
+          </motion.span>
+          <span className="ml-1">{isFavorited ? '已收藏，再点取消' : '收藏此题，方便回顾'}</span>
+        </motion.button>
       )}
     </div>
   )

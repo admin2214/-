@@ -61,7 +61,7 @@ export function ErrorBookPage() {
 
   return (
     <div className="space-y-6 max-w-2xl mx-auto">
-      <h1 className="text-xl font-cute text-center">错题本</h1>
+      <h1 className="text-xl font-display text-center">错题本</h1>
 
       {/* 统计 */}
       {stats && (
@@ -119,14 +119,14 @@ export function ErrorBookPage() {
       {/* 错题列表 */}
       {loading ? (
         <div className="flex justify-center py-10">
-          <Loader2 className="w-6 h-6 animate-spin text-flower-500" />
+          <Loader2 className="w-6 h-6 animate-spin text-warm-500" />
         </div>
       ) : items.length === 0 ? (
         <div className="card bg-base-200">
           <div className="card-body items-center py-10 text-center">
             <BookX className="w-16 h-16 text-base-content/20 mb-4" />
-            <p className="text-base-content/50">没有错题记录~</p>
-            <p className="text-sm text-base-content/30">太厉害了，继续保持！</p>
+            <p className="text-base-content/50">太厉害了，你还没有错题记录！🎉</p>
+            <p className="text-sm text-base-content/30">每一道题都答对了，继续保持这个状态~</p>
           </div>
         </div>
       ) : (

@@ -26,14 +26,14 @@ export function ExamHistoryPage() {
   if (loading) {
     return (
       <div className="flex justify-center py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-flower-500" />
+        <Loader2 className="w-8 h-8 animate-spin text-warm-500" />
       </div>
     )
   }
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
-      <h1 className="text-xl font-cute text-center">📊 考试记录</h1>
+      <h1 className="text-xl font-display text-center">📊 考试记录</h1>
 
       {/* 统计概览 */}
       {exams.length > 0 && (
@@ -62,7 +62,7 @@ export function ExamHistoryPage() {
           <div className="card-body items-center py-10 text-center">
             <FileText className="w-16 h-16 text-base-content/20 mb-4" />
             <p className="text-base-content/50">还没有考试记录~</p>
-            <p className="text-sm text-base-content/30">完成一次模拟考试后这里会显示记录</p>
+            <p className="text-sm text-base-content/30">完成一次模拟考试，这里会记录你的每一次成长 📊</p>
           </div>
         </div>
       ) : (
@@ -77,7 +77,7 @@ export function ExamHistoryPage() {
                   <div className="flex items-center justify-between">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-cute">{date}</span>
+                        <span className="font-display">{date}</span>
                         {passed ? (
                           <span className="badge badge-success badge-sm">通过</span>
                         ) : (

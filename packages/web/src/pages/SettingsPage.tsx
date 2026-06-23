@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useUserStore } from '@/stores/user-store'
-import { Save, ArrowLeft, Flower2 } from 'lucide-react'
+import { Save, ArrowLeft, Flower2, Clock } from 'lucide-react'
+import { FlowerIconSmall } from '@/components/FlowerIcon'
 
 export function SettingsPage() {
   const navigate = useNavigate()
@@ -10,6 +11,18 @@ export function SettingsPage() {
   const [localExamDate, setLocalExamDate] = useState('')
   const [localExamTime, setLocalExamTime] = useState('09:00')
   const [saved, setSaved] = useState(false)
+
+  // 当前北京时间
+  const beijingTimeStr = useMemo(() => {
+    return new Date().toLocaleString('zh-CN', {
+      timeZone: 'Asia/Shanghai',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+  }, [])
 
   useEffect(() => {
     setLocalName(name)
@@ -45,14 +58,14 @@ export function SettingsPage() {
       </div>
 
       <div className="flex items-center gap-3 mb-6">
-        <Flower2 className="w-8 h-8 text-flower-500" />
-        <h1 className="text-xl font-cute">个人设置</h1>
+        <Flower2 className="w-8 h-8 text-warm-500" />
+        <h1 className="text-xl font-display">个人设置</h1>
       </div>
 
       {/* 姓名 */}
       <div className="form-control">
         <label className="label">
-          <span className="label-text font-cute">你的名字或昵称</span>
+          <span className="label-text font-display">你的名字或昵称</span>
         </label>
         <input
           type="text"
@@ -71,7 +84,7 @@ export function SettingsPage() {
       {/* 考试时间 */}
       <div className="form-control">
         <label className="label">
-          <span className="label-text font-cute">考试时间</span>
+          <span className="label-text font-display">考试时间</span>
         </label>
         <div className="flex gap-2">
           <input
@@ -88,6 +101,12 @@ export function SettingsPage() {
           />
         </div>
         <label className="label">
+          <span className="label-text-alt text-base-content/40 flex items-center gap-1">
+            <Clock className="w-3 h-3" />
+            当前北京时间：{beijingTimeStr} · 请按北京时间设置
+          </span>
+        </label>
+        <label className="label pt-0">
           <span className="label-text-alt text-base-content/40">
             设置考试时间后，我会在合适的时候给你特别的鼓励~
           </span>
@@ -105,13 +124,13 @@ export function SettingsPage() {
       {/* 说明 */}
       <div className="card bg-base-200">
         <div className="card-body p-4 text-sm text-base-content/60">
-          <p className="font-cute mb-1">关于小花刷题 🌸</p>
-          <p>这是一款有人情味的刷题工具。</p>
+          <p className="font-display mb-1">关于「送你一朵小红花」<FlowerIconSmall /></p>
+          <p>一款温暖陪伴的刷题工具，让每一次学习都有人鼓励。</p>
           <ul className="list-disc list-inside mt-2 space-y-1">
             <li>所有数据保存在本地，不上传到任何服务器</li>
-            <li>支持 txt 格式的题库文件上传</li>
+            <li>支持 txt / docx / pdf 格式的题库文件上传</li>
             <li>考试前会给你特别的鼓励和陪伴</li>
-            <li>刷题过程中有小花一直陪着你~</li>
+            <li>每一朵小红花，都是你努力的见证 <FlowerIconSmall /></li>
           </ul>
         </div>
       </div>

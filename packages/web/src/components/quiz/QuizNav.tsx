@@ -52,7 +52,7 @@ export function QuizNav({ current, total, onPrev, onNext, onJump, hasPrev, hasNe
           title="题目导航"
         >
           <GripHorizontal className="w-4 h-4" />
-          <span className="text-xs">{current}/{total}</span>
+          <span className="text-xs tabular-nums">{current}/{total}</span>
         </button>
 
         {showGrid && (
@@ -60,7 +60,7 @@ export function QuizNav({ current, total, onPrev, onNext, onJump, hasPrev, hasNe
             <div className="bg-base-100 border border-base-300 rounded-xl shadow-2xl p-4 w-72">
               {/* 标题栏 */}
               <div className="flex items-center justify-between mb-3">
-                <span className="text-sm font-cute text-base-content/70">
+                <span className="text-sm font-display text-base-content/70">
                   选择题目（共 {total} 题）
                 </span>
                 <button
@@ -82,7 +82,7 @@ export function QuizNav({ current, total, onPrev, onNext, onJump, hasPrev, hasNe
                       key={num}
                       className={`w-8 h-8 rounded-lg text-xs font-mono font-bold transition-all hover:scale-110 active:scale-95 ${
                         isCurrent
-                          ? 'bg-flower-500 text-white shadow-md shadow-flower-200'
+                          ? 'bg-warm-500 text-white shadow-md shadow-warm-200'
                           : isAnswered
                           ? 'bg-success/30 text-success ring-1 ring-success/40'
                           : 'bg-base-200 text-base-content/40 hover:bg-base-300 hover:text-base-content'
@@ -99,7 +99,7 @@ export function QuizNav({ current, total, onPrev, onNext, onJump, hasPrev, hasNe
               {/* 底部图例 */}
               <div className="flex items-center gap-3 mt-3 pt-2 border-t border-base-200 text-xs text-base-content/50">
                 <div className="flex items-center gap-1">
-                  <span className="w-3 h-3 rounded bg-flower-500" />
+                  <span className="w-3 h-3 rounded bg-warm-500" />
                   当前
                 </div>
                 <div className="flex items-center gap-1">

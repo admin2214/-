@@ -57,7 +57,7 @@ export function PracticeSetupPage() {
   if (loading) {
     return (
       <div className="flex justify-center py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-flower-500" />
+        <Loader2 className="w-8 h-8 animate-spin text-warm-500" />
       </div>
     )
   }
@@ -79,8 +79,8 @@ export function PracticeSetupPage() {
 
       {/* 题库信息 */}
       <div className="text-center">
-        <BookOpen className="w-10 h-10 text-flower-500 mx-auto mb-2" />
-        <h1 className="text-xl font-cute">{bank?.name || '题库练习'}</h1>
+        <BookOpen className="w-10 h-10 text-warm-500 mx-auto mb-2" />
+        <h1 className="text-xl font-display">{bank?.name || '题库练习'}</h1>
         <p className="text-sm text-base-content/50">共 {totalCount} 道题</p>
       </div>
 
@@ -92,8 +92,8 @@ export function PracticeSetupPage() {
         transition={{ delay: 0.1 }}
       >
         <div className="card-body p-5">
-          <h2 className="font-cute text-base mb-3 flex items-center gap-2">
-            <Eye className="w-4 h-4 text-flower-500" /> 练习模式
+          <h2 className="font-display text-base mb-3 flex items-center gap-2">
+            <Eye className="w-4 h-4 text-warm-500" /> 练习模式
           </h2>
           <div className="grid grid-cols-2 gap-2">
             <button
@@ -125,8 +125,8 @@ export function PracticeSetupPage() {
         transition={{ delay: 0.15 }}
       >
         <div className="card-body p-5">
-          <h2 className="font-cute text-base mb-3 flex items-center gap-2">
-            <Shuffle className="w-4 h-4 text-flower-500" /> 出题方式
+          <h2 className="font-display text-base mb-3 flex items-center gap-2">
+            <Shuffle className="w-4 h-4 text-warm-500" /> 出题方式
           </h2>
           <div className="grid grid-cols-2 gap-2">
             <button
@@ -153,8 +153,8 @@ export function PracticeSetupPage() {
         transition={{ delay: 0.2 }}
       >
         <div className="card-body p-5">
-          <h2 className="font-cute text-base mb-3 flex items-center gap-2">
-            <Filter className="w-4 h-4 text-flower-500" /> 题目范围
+          <h2 className="font-display text-base mb-3 flex items-center gap-2">
+            <Filter className="w-4 h-4 text-warm-500" /> 题目范围
           </h2>
           <div className="grid grid-cols-3 gap-2">
             <button
@@ -187,8 +187,8 @@ export function PracticeSetupPage() {
         transition={{ delay: 0.25 }}
       >
         <div className="card-body p-5">
-          <h2 className="font-cute text-base mb-3 flex items-center gap-2">
-            <Hash className="w-4 h-4 text-flower-500" /> 每组题数
+          <h2 className="font-display text-base mb-3 flex items-center gap-2">
+            <Hash className="w-4 h-4 text-warm-500" /> 每组题数
           </h2>
           <div className="flex flex-wrap gap-2">
             {countOptions.map(opt => (

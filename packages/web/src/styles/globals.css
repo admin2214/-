@@ -14,11 +14,11 @@ html {
 }
 
 body {
-  font-family: 'ZCOOL KuaiLe', 'Noto Sans SC', 'PingFang SC', sans-serif;
+  font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-/* 自定义滚动条 */
+/* 自定义滚动条 — 可爱风格 */
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -35,34 +35,36 @@ body {
 }
 
 /* 选项按钮样式 */
-.option-btn {
-  @apply w-full text-left p-4 rounded-xl border-2 border-base-300
-         transition-all duration-200 cursor-pointer
-         hover:border-flower-300 hover:shadow-md hover:-translate-y-0.5;
-}
+@layer components {
+  .option-btn {
+    @apply w-full text-left p-4 rounded-xl border-2 border-base-300
+           transition-all duration-200 cursor-pointer
+           hover:border-flower-300 hover:shadow-md hover:-translate-y-0.5;
+  }
 
-.option-btn.selected {
-  @apply border-flower-400 bg-flower-50 shadow-md;
-}
+  .option-btn.selected {
+    @apply border-flower-400 bg-flower-50 shadow-md;
+  }
 
-.option-btn.correct {
-  @apply border-green-400 bg-green-50;
-  animation: correctPop 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-}
+  .option-btn.correct {
+    @apply border-green-400 bg-green-50;
+    animation: correctPop 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
 
-.option-btn.wrong {
-  @apply border-red-400 bg-red-50;
-  animation: shake 0.5s ease-in-out;
-}
+  .option-btn.wrong {
+    @apply border-red-400 bg-red-50;
+    animation: shake 0.5s ease-in-out;
+  }
 
-.option-btn.disabled {
-  @apply cursor-default hover:translate-y-0 hover:shadow-none;
-}
+  .option-btn.disabled {
+    @apply cursor-default hover:translate-y-0 hover:shadow-none;
+  }
 
-/* 题目卡片 */
-.question-card {
-  @apply bg-white rounded-2xl shadow-lg p-6 md:p-8
-         border border-base-200;
+  /* 题目卡片 */
+  .question-card {
+    @apply bg-white rounded-2xl shadow-lg p-6 md:p-8
+           border border-base-200;
+  }
 }
 
 /* 小红花飘落容器 */
@@ -98,12 +100,14 @@ body {
 }
 
 /* DaisyUI 覆盖 */
-.btn-primary {
-  @apply bg-flower-500 border-flower-500 hover:bg-flower-600 hover:border-flower-600;
-}
+@layer components {
+  .btn-primary {
+    @apply bg-flower-500 border-flower-500 hover:bg-flower-600 hover:border-flower-600;
+  }
 
-.badge-primary {
-  @apply bg-flower-100 text-flower-700 border-flower-200;
+  .badge-primary {
+    @apply bg-flower-100 text-flower-700 border-flower-200;
+  }
 }
 
 /* 进度条可爱风格 */
@@ -112,7 +116,41 @@ body {
   border-radius: 9999px;
 }
 
-/* 毛玻璃效果 */
-.glass-card {
-  @apply bg-white/80 backdrop-blur-sm border border-white/50 shadow-lg;
+/* 卡片增强 */
+@layer components {
+  .card {
+    @apply border-base-200/50;
+  }
+
+  /* 毛玻璃效果 */
+  .glass-card {
+    @apply bg-white/80 backdrop-blur-sm border border-white/50 shadow-lg;
+  }
+
+  /* input/select 边框 */
+  .input-bordered,
+  .select-bordered,
+  .textarea-bordered {
+    @apply border-base-300;
+  }
+
+  /* 选中/聚焦时玫瑰色调 */
+  .input:focus,
+  .select:focus,
+  .textarea:focus {
+    @apply border-flower-300;
+    box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.12);
+  }
+}
+
+/* badge 风格保持 DaisyUI 默认 */
+
+/* 尊重用户动效偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .option-btn,
+  .question-card,
+  .flower-rain-text {
+    animation: none !important;
+    transition: none !important;
+  }
 }

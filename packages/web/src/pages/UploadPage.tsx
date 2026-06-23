@@ -86,7 +86,7 @@ export function UploadPage() {
   if (step === 'loading') {
     return (
       <div className="flex flex-col items-center justify-center py-20">
-        <span className="loading loading-spinner loading-lg text-flower-500"></span>
+        <span className="loading loading-spinner loading-lg text-warm-500"></span>
         <p className="mt-4 text-base-content/60">{parseProgress || '正在解析文件...'}</p>
       </div>
     )
@@ -94,7 +94,7 @@ export function UploadPage() {
 
   return (
     <div className="space-y-6 max-w-2xl mx-auto">
-      <h1 className="text-xl font-cute text-center">上传题库</h1>
+      <h1 className="text-xl font-display text-center">上传题库</h1>
 
       {error && (
         <div className="alert alert-error">
@@ -106,10 +106,10 @@ export function UploadPage() {
       {step === 'upload' && (
         <div className="space-y-4">
           {/* 上传区域 */}
-          <label className="flex flex-col items-center gap-4 p-12 border-2 border-dashed border-base-300 rounded-2xl cursor-pointer hover:border-flower-400 hover:bg-flower-50 transition-colors">
+          <label className="flex flex-col items-center gap-4 p-12 border-2 border-dashed border-base-300 rounded-2xl cursor-pointer hover:border-warm-400 hover:bg-warm-50 transition-colors">
             <Upload className="w-12 h-12 text-base-content/30" />
             <div className="text-center">
-              <p className="text-base-content/70 font-cute">点击或拖拽题库文件到这里</p>
+              <p className="text-base-content/70 font-display">点击或拖拽题库文件到这里</p>
               <p className="text-xs text-base-content/40 mt-1">支持 .txt / .docx / .pdf 格式</p>
               <p className="text-xs text-base-content/30 mt-2">
                 题目格式示例：1. 问题内容 [换行] A. 选项A [换行] B. 选项B [换行] 答案: A
@@ -131,7 +131,7 @@ export function UploadPage() {
             <div className="card-body p-4">
               <div className="flex items-center gap-2 mb-2">
                 <FileText className="w-4 h-4 text-base-content/50" />
-                <span className="text-sm font-cute">参考答案文件（可选）</span>
+                <span className="text-sm font-display">参考答案文件（可选）</span>
               </div>
               <input
                 type="file"
@@ -152,7 +152,7 @@ export function UploadPage() {
           {/* 题库名称 */}
           <div className="form-control">
             <label className="label">
-              <span className="label-text font-cute">题库名称</span>
+              <span className="label-text font-display">题库名称</span>
             </label>
             <input
               type="text"
@@ -172,7 +172,7 @@ export function UploadPage() {
                 <CheckCircle className="w-5 h-5" />
               )}
               <div>
-                <p className="font-cute text-sm">
+                <p className="font-display text-sm">
                   {preview.answerMatch.unmatched > 0
                     ? `答案匹配有 ${preview.answerMatch.unmatched} 处不一致`
                     : `全部 ${preview.answerMatch.matched} 题答案匹配成功！`}
@@ -193,7 +193,7 @@ export function UploadPage() {
 
           {/* 题目预览 */}
           <div>
-            <h3 className="font-cute text-sm mb-2 flex items-center gap-2">
+            <h3 className="font-display text-sm mb-2 flex items-center gap-2">
               <FileText className="w-4 h-4" />
               解析结果（共 {preview.questions.length} 题）
             </h3>

@@ -93,7 +93,7 @@ export function ExamPage() {
   if (store.questions.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20">
-        <Loader2 className="w-8 h-8 text-flower-500 animate-spin" />
+        <Loader2 className="w-8 h-8 text-warm-500 animate-spin" />
         <p className="mt-4 text-base-content/60">生成考卷中...</p>
       </div>
     )
@@ -145,7 +145,7 @@ export function ExamPage() {
           >
             <div className="card-body p-4">
               <div className="flex items-center justify-between mb-2">
-                <h3 className="font-cute text-sm">答题卡</h3>
+                <h3 className="font-display text-sm">答题卡</h3>
                 <div className="flex gap-3 text-xs">
                   <span className="flex items-center gap-1">
                     <span className="w-3 h-3 rounded bg-base-200" /> 未答
@@ -154,7 +154,7 @@ export function ExamPage() {
                     <span className="w-3 h-3 rounded bg-success/50" /> 已答
                   </span>
                   <span className="flex items-center gap-1">
-                    <span className="w-3 h-3 rounded bg-flower-500" /> 当前
+                    <span className="w-3 h-3 rounded bg-warm-500" /> 当前
                   </span>
                 </div>
               </div>
@@ -166,7 +166,7 @@ export function ExamPage() {
                       key={q.id}
                       className={`w-8 h-8 rounded text-xs font-mono transition-colors ${
                         i === store.currentIndex
-                          ? 'bg-flower-500 text-white ring-2 ring-flower-300'
+                          ? 'bg-warm-500 text-white ring-2 ring-warm-300'
                           : answered
                           ? 'bg-success/50 text-success-content'
                           : 'bg-base-200 text-base-content/40 hover:bg-base-300'
@@ -243,18 +243,18 @@ export function ExamPage() {
           <div className="modal-box">
             <div className="flex items-center gap-2 mb-4">
               <AlertTriangle className="w-5 h-5 text-warning" />
-              <h3 className="font-cute text-lg">确认交卷？</h3>
+              <h3 className="font-display text-lg">确认交卷？</h3>
             </div>
             <p className="text-sm text-base-content/70 mb-1">
               已答 {store.answeredCount} / {store.total} 题
             </p>
             {store.answeredCount < store.total && (
               <p className="text-sm text-error mb-2">
-                还有 {store.total - store.answeredCount} 题未作答
+                ⚠️ 还有 {store.total - store.answeredCount} 题未作答，再检查一下吧~
               </p>
             )}
             <p className="text-sm text-base-content/50 mb-4">
-              交卷后将无法修改答案。剩余时间 {formatTime(remaining)}
+              交卷后将无法修改答案 · 剩余时间 {formatTime(remaining)}
             </p>
             <div className="modal-action">
               <button className="btn btn-outline" onClick={() => setShowSubmit(false)}>

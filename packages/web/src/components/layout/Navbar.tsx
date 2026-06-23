@@ -14,9 +14,9 @@ export function Navbar() {
     <header className="sticky top-0 z-40 bg-white/80 backdrop-blur border-b border-base-200">
       <div className="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-          <Flower2 className="w-6 h-6 text-flower-500" />
-          <span className="font-cute text-lg text-base-content">
-            小花刷题
+          <Flower2 className="w-6 h-6 text-warm-500" />
+          <span className="font-display text-lg text-base-content tracking-wide">
+            送你一朵小红花
           </span>
         </Link>
 
