@@ -1,0 +1,488 @@
+================================================================================
+  送你一朵小红花 (Little Flower) — 项目完整说明文档
+  版本: 0.1.0 · 分支: 小红花题库完善版
+  最后更新: 2026-06-24
+================================================================================
+
+═══════════════════════════════════════════════════════════════════════════════
+一、项目概述
+═══════════════════════════════════════════════════════════════════════════════
+
+  「送你一朵小红花」是一款带情绪陪伴系统的在线刷题 Web 应用。
+  核心理念：不只帮你刷题，更像一个温柔的学习伙伴，陪着你从备考到考
+  后恢复，全程提供情绪价值和温暖鼓励。
+
+  核心特色功能：
+  - 📤 上传 txt/docx/pdf 格式题库文件，自动解析为可刷题目（支持答案文件校对）
+  - 📝 刷题练习（顺序/随机）+ 背题模式（即时显示答案）
+  - 📋 模拟考试（随机抽题、倒计时、自动评分、成绩记录）
+  - 📚 错题本（自动记录、按题聚合、薄弱知识点分析、掌握标记）
+  - ⭐ 题目收藏（收藏/取消收藏、按题库筛选）
+  - 🌸 全时段情绪陪伴系统（深夜提醒、清晨激励、每日问候、考前倒计时、考试当天小红花、考后关怀）
+  - 🎉 答题实时反馈（连对里程碑、撒花/彩带动画）
+  - ⏱ 学习时长追踪（30min/60min 休息提醒）
+  - 🏅 每日刷题里程碑（50题/100题庆祝）
+  - 🌍 北京时间校对（考试时间按北京时间设置和检测）
+
+═══════════════════════════════════════════════════════════════════════════════
+二、技术栈总览
+═══════════════════════════════════════════════════════════════════════════════
+
+  ┌─────────────────────────────────────────────────────────────┐
+  │ 层级        │ 技术                                         │
+  ├─────────────────────────────────────────────────────────────┤
+  │ 构建工具    │ npm workspaces (monorepo)                     │
+  │ 类型系统    │ TypeScript 5.7+ (strict mode, ESNext)        │
+  │ 后端框架    │ Fastify 5.2 (Node.js, TypeScript)            │
+  │ 数据库      │ SQLite (sql.js + Drizzle ORM)                │
+  │ 前端框架    │ React 18.3 + React Router 6.29               │
+  │ 状态管理    │ Zustand 5.0 (纯内存, 无 localStorage)        │
+  │ 样式方案    │ Tailwind CSS 3.4 + DaisyUI 4.12              │
+  │ 动画库      │ Framer Motion 11.18                          │
+  │ 撒花/庆祝   │ canvas-confetti 1.9                          │
+  │ 图标库      │ Lucide React 0.474                           │
+  │ 日期处理    │ date-fns 4.1                                 │
+  │ 文件解析    │ mammoth (docx) + pdfjs-dist (pdf)             │
+  │ 后端运行时  │ tsx (TypeScript 直接执行, 无编译步骤)          │
+  │ 前端构建    │ Vite 6.0 (HMR 热更新, 端口 5173)             │
+  │ 进程管理    │ concurrently (同时启动前后端)                  │
+  │ 数据库ORM   │ Drizzle ORM 0.38 (SQLite dialect, sql.js 驱动)│
+  └─────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+三、项目目录结构
+═══════════════════════════════════════════════════════════════════════════════
+
+  d:\robot\                                       ← 仓库根目录
+  │
+  ├── package.json                                 ← monorepo 根配置 (npm workspaces)
+  ├── tsconfig.base.json                           ← 共享 TS 编译选项
+  ├── .gitignore                                   ← 排除 node_modules/dist/*.db
+  ├── docs/
+  │   └── ideas/
+  │       └── desktop-pet.md                       ← 桌宠陪伴想法记录
+  │
+  ├── packages/
+  │   │
+  │   ├── shared/                                  ← 共享包（前后端共用）
+  │   │   ├── package.json                         ← @little-flower/shared
+  │   │   ├── src/
+  │   │   │   ├── index.ts                         ← 统一导出入口
+  │   │   │   ├── types/
+  │   │   │   │   ├── question.ts                  ← 题目/题库/上传相关类型
+  │   │   │   │   ├── exam.ts                      ← 考试/考试配置类型
+  │   │   │   │   ├── error-book.ts                ← 错题本类型
+  │   │   │   │   ├── emotion.ts                   ← 情绪触发/反馈类型
+  │   │   │   │   └── user.ts                      ← 用户设置/统计类型
+  │   │   │   ├── constants/
+  │   │   │   │   └── emotion-messages.ts          ← 所有情绪文案集中定义
+  │   │   │   └── utils/
+  │   │   │       └── date-utils.ts                ← 时段/考试场景/倒计时/日期工具
+  │   │   └── tsconfig.json
+  │   │
+  │   ├── server/                                  ← 后端服务 (Fastify + SQLite)
+  │   │   ├── package.json                         ← @little-flower/server
+  │   │   ├── data/
+  │   │   │   └── little-flower.db                 ← SQLite 数据库文件 (gitignored)
+  │   │   ├── src/
+  │   │   │   ├── index.ts                         ← 服务入口：初始化DB→注册路由→监听3001
+  │   │   │   ├── db/
+  │   │   │   │   ├── schema.ts                    ← Drizzle 表结构定义（11张表）
+  │   │   │   │   ├── index.ts                     ← initDb() 初始化+建表迁移+getDrizzle()
+  │   │   │   │   └── migrate.ts                   ← 手动迁移脚本
+  │   │   │   ├── routes/
+  │   │   │   │   ├── upload.ts                    ← POST/DELETE 题库上传/解析/确认
+  │   │   │   │   ├── questions.ts                 ← 题库CRUD + 刷题会话启动 + 提交答案
+  │   │   │   │   ├── exam.ts                      ← 考试启动/答题/交卷/配置/历史
+  │   │   │   │   ├── error-book.ts                ← 错题本查询/掌握标记
+  │   │   │   │   ├── emotion.ts                   ← 情绪检测/确认/答题反馈
+  │   │   │   │   ├── favorites.ts                 ← 收藏增删查
+  │   │   │   │   └── user-settings.ts             ← GET/PUT 用户设置
+  │   │   │   └── services/
+  │   │   │       ├── question-bank.ts             ← 题库/题目CRUD工具函数
+  │   │   │       ├── answer-matcher.ts            ← 答案文件章节解析/比对/合并
+  │   │   │       ├── exam-generator.ts            ← 考试题目随机抽题生成
+  │   │   │       └── emotion-engine.ts            ← 情绪引擎核心（优先级链检测）
+  │   │   └── tsconfig.json
+  │   │
+  │   └── web/                                     ← 前端应用 (React + Vite)
+  │       ├── package.json                         ← @little-flower/web
+  │       ├── index.html                           ← Vite 入口 HTML
+  │       ├── vite.config.ts                       ← Vite 配置 (端口5173, @别名, proxy /api→3001)
+  │       ├── tailwind.config.ts                   ← Tailwind + DaisyUI 主题 (flower主题)
+  │       ├── postcss.config.js
+  │       ├── public/                              ← 静态资源 (favicon, 花图标PNG)
+  │       └── src/
+  │           ├── main.tsx                         ← React 入口
+  │           ├── App.tsx                          ← 根组件 (情绪弹窗调度中心)
+  │           ├── router.tsx                       ← 路由配置 (9个页面路由)
+  │           ├── api/                             ← API 调用层
+  │           │   ├── client.ts                    ← fetch 封装 (超时/错误处理)
+  │           │   ├── banks.ts                     ← 题库相关API
+  │           │   ├── emotion.ts                   ← 情绪相关API
+  │           │   ├── exam.ts                      ← 考试相关API
+  │           │   ├── error-book.ts                ← 错题本API
+  │           │   ├── favorites.ts                 ← 收藏API
+  │           │   ├── quiz.ts                      ← 答题API
+  │           │   └── user-settings.ts             ← 用户设置API
+  │           ├── stores/                          ← Zustand 状态管理
+  │           │   ├── user-store.ts                ← 用户状态 (name/examTime/loaded)
+  │           │   ├── emotion-store.ts             ← 情绪状态 (触发/反馈/学习时长/每日统计)
+  │           │   ├── question-store.ts            ← 刷题状态 (题目列表/答题记录/连对计数)
+  │           │   └── exam-store.ts                ← 考试状态 (试卷/答案/倒计时/成绩)
+  │           ├── pages/                           ← 页面组件
+  │           │   ├── HomePage.tsx                 ← 首页 (欢迎卡片+题库列表+考试倒计时)
+  │           │   ├── UploadPage.tsx               ← 上传页 (文件上传+预览+答案校对+确认)
+  │           │   ├── PracticeSetupPage.tsx        ← 练习设置页 (模式/范围选择)
+  │           │   ├── QuizPage.tsx                 ← 刷题页 (题目卡片+导航+反馈)
+  │           │   ├── ExamPage.tsx                 ← 考试页 (倒计时+答题卡+交卷)
+  │           │   ├── ExamResultPage.tsx           ← 考试成绩页
+  │           │   ├── ExamHistoryPage.tsx          ← 考试历史页
+  │           │   ├── ErrorBookPage.tsx            ← 错题本页
+  │           │   └── SettingsPage.tsx             ← 设置页 (姓名/考试时间)
+  │           ├── components/
+  │           │   ├── layout/
+  │           │   │   ├── AppShell.tsx             ← 页面壳 (Navbar + 内容 + BottomNav)
+  │           │   │   ├── Navbar.tsx               ← 顶部导航栏
+  │           │   │   └── BottomNav.tsx            ← 底部导航栏
+  │           │   ├── quiz/
+  │           │   │   ├── QuestionCard.tsx         ← 题目卡片 (选项/答案/解析)
+  │           │   │   ├── QuizNav.tsx              ← 刷题导航 (上/下一题, 跳转)
+  │           │   │   └── ProgressBar.tsx          ← 进度条
+  │           │   ├── emotion/
+  │           │   │   ├── NameInputModal.tsx       ← 首次姓名输入弹窗
+  │           │   │   ├── ExamTimeModal.tsx        ← 考试时间设置弹窗
+  │           │   │   ├── EncouragementModal.tsx   ← 通用鼓励弹窗 (深夜/考前/考后...)
+  │           │   │   ├── DailyGreetingToast.tsx   ← 每日问候轻量Toast
+  │           │   │   ├── EmotionToast.tsx         ← 答题反馈Toast
+  │           │   │   └── FlowerRain.tsx           ← 全屏小红花撒花
+  │           │   └── FlowerIcon.tsx               ← 小红花图标组件
+  │           ├── styles/
+  │           │   └── globals.css                  ← 全局样式 (自定义动画/滚动条/DaisyUI覆盖)
+  │           └── utils/
+  │               └── file-parser.ts               ← 前端文件解析 (docx/pdf)
+  │
+  └── 软件定制.txt                                 ← 产品需求文档
+  └── *.pdf                                        ← 原始题库/答案文件 (gitignored)
+
+═══════════════════════════════════════════════════════════════════════════════
+四、数据库设计
+═══════════════════════════════════════════════════════════════════════════════
+
+  数据库文件: packages/server/data/little-flower.db (SQLite, gitignored)
+  初始化方式: 服务启动时自动调用 initDb()，CREATE TABLE IF NOT EXISTS
+
+  ┌─────────────────────────────────────────────────────────────────┐
+  │ 表名              │ 说明              │ 核心字段                │
+  ├─────────────────────────────────────────────────────────────────┤
+  │ user_settings     │ 用户设置 (单行)   │ name, exam_time         │
+  │ question_banks    │ 题库列表          │ name, source_type,      │
+  │                   │                   │ question_count          │
+  │ questions         │ 题目              │ bank_id, sort_order,    │
+  │                   │                   │ question_text, options, │
+  │                   │                   │ correct_answer, tags    │
+  │ answer_records    │ 答题记录(明细)    │ question_id, user_answer,│
+  │                   │                   │ is_correct, mode        │
+  │ error_book        │ 错题本(按题聚合)  │ question_id(UNIQUE),    │
+  │                   │                   │ error_count, mastered   │
+  │ favorites         │ 题目收藏          │ question_id(UNIQUE)     │
+  │ practice_sessions │ 刷题会话          │ bank_id, mode, style,   │
+  │                   │                   │ scope, total_count      │
+  │ exam_records      │ 考试记录          │ bank_id, correct_count, │
+  │                   │                   │ score, duration_sec     │
+  │ exam_details      │ 考试答题明细      │ exam_id, question_id,   │
+  │                   │                   │ user_answer, is_correct │
+  │ exam_configs      │ 考试配置          │ bank_id(UNIQUE),        │
+  │                   │                   │ time_limit_sec, pass_score│
+  │ emotion_logs      │ 情绪触发日志      │ trigger_type, date_key, │
+  │                   │                   │ acknowledged            │
+  │                   │                   │ (UNIQUE: trigger_type + │
+  │                   │                   │  date_key)              │
+  └─────────────────────────────────────────────────────────────────┘
+
+  关键约束：
+  - error_book 和 favorites 的 question_id 都是 UNIQUE，外键 CASCADE 删除
+  - emotion_logs 的 (trigger_type, date_key) 联合唯一索引——保证每种触发每天只出现一次
+  - 选项 options 存储为 JSON 字符串数组，读时 JSON.parse
+
+═══════════════════════════════════════════════════════════════════════════════
+五、API 接口清单
+═══════════════════════════════════════════════════════════════════════════════
+
+  所有接口前缀: http://localhost:3001/api
+  请求/响应格式: JSON，除文件上传为 multipart/form-data
+
+  ┌────────────────────────────────────────────────────────────────────────┐
+  │ 分组          │ 方法   │ 路径                           │ 说明          │
+  ├────────────────────────────────────────────────────────────────────────┤
+  │ 健康检查      │ GET    │ /api/health                    │ 返回 {status, │
+  │               │        │                                │ timestamp}    │
+  ├────────────────────────────────────────────────────────────────────────┤
+  │ 题库上传      │ POST   │ /api/banks/upload              │ 单文件预览    │
+  │               │ POST   │ /api/banks/upload-with-answer  │ 题库+答案文件 │
+  │               │ POST   │ /api/banks/confirm             │ 确认入库      │
+  │               │ GET    │ /api/banks                     │ 题库列表      │
+  │               │ DELETE │ /api/banks/:id                 │ 删除题库      │
+  ├────────────────────────────────────────────────────────────────────────┤
+  │ 题目/刷题     │ GET    │ /api/banks/:bankId/questions   │ 题库题目列表  │
+  │               │ POST   │ /api/practice/:bankId/start    │ 启动刷题会话  │
+  │               │ GET    │ /api/quiz/:bankId/question/:so │ 按序号查题    │
+  │               │ POST   │ /api/quiz/answer               │ 提交答案      │
+  ├────────────────────────────────────────────────────────────────────────┤
+  │ 考试          │ POST   │ /api/exam/:bankId/start        │ 开始考试      │
+  │               │ POST   │ /api/exam/:examId/answer       │ 考试答题      │
+  │               │ POST   │ /api/exam/:examId/submit       │ 交卷          │
+  │               │ GET    │ /api/exams                     │ 考试历史      │
+  │               │ GET    │ /api/exam-config/:bankId       │ 获取考试配置  │
+  │               │ PUT    │ /api/exam-config/:bankId       │ 更新考试配置  │
+  ├────────────────────────────────────────────────────────────────────────┤
+  │ 错题本        │ GET    │ /api/error-book                │ 错题列表(+统计)│
+  │               │ PUT    │ /api/error-book/:id/master     │ 标记掌握      │
+  ├────────────────────────────────────────────────────────────────────────┤
+  │ 收藏          │ POST   │ /api/favorites/:questionId     │ 收藏题目      │
+  │               │ DELETE │ /api/favorites/:questionId     │ 取消收藏      │
+  │               │ GET    │ /api/favorites/check/:questionId│ 检查收藏状态  │
+  │               │ GET    │ /api/favorites                 │ 收藏列表      │
+  ├────────────────────────────────────────────────────────────────────────┤
+  │ 情绪陪伴      │ GET    │ /api/emotion/check             │ 检查情绪触发  │
+  │               │ POST   │ /api/emotion/acknowledge       │ 确认已展示    │
+  │               │ POST   │ /api/emotion/quiz-feedback     │ 答题情绪反馈  │
+  ├────────────────────────────────────────────────────────────────────────┤
+  │ 用户设置      │ GET    │ /api/user/settings             │ 获取用户设置  │
+  │               │ PUT    │ /api/user/settings             │ 更新用户设置  │
+  └────────────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+六、情绪陪伴系统详解
+═══════════════════════════════════════════════════════════════════════════════
+
+  触发优先级链（从高到低，每次只返回一个）：
+  ┌─────┬──────────────────────┬──────────────┬──────────────────────────┐
+  │ 优先级│ 触发类型              │ 触发条件      │ 呈现方式                  │
+  ├─────┼──────────────────────┼──────────────┼──────────────────────────┤
+  │  1  │ first_visit          │ 数据库中name为空 │ NameInputModal 阻塞弹窗  │
+  │  2  │ late_night_study     │ 23:00-05:00  │ EncouragementModal 模态弹窗│
+  │  3  │ early_morning        │ 05:00-07:00  │ EncouragementModal 模态弹窗│
+  │  4  │ daily_first_visit    │ 07:00-23:00  │ DailyGreetingToast 轻量  │
+  │  5a │ exam_countdown_7d    │ 距考试7天    │ EncouragementModal 模态弹窗│
+  │  5b │ exam_countdown_3d    │ 距考试3天    │ EncouragementModal 模态弹窗│
+  │  5c │ exam_countdown_1d    │ 距考试1天    │ EncouragementModal 模态弹窗│
+  │  6  │ pre_exam_night       │ 考前晚18:00-次日07:00 │ 模态弹窗                │
+  │  7  │ exam_morning_encourage│ 考试当天07:00-考试前 │ 模态弹窗                │
+  │  8  │ exam_day_flower      │ 考试时间已过  │ 全屏小红花 FlowerRain     │
+  │  9  │ post_exam_care       │ 考后1-3天    │ EncouragementModal 模态弹窗│
+  └─────┴──────────────────────┴──────────────┴──────────────────────────┘
+
+  客户端触发（不经过 checkEmotion 优先级链）：
+  ┌──────────────────┬─────────────────────────────────────┐
+  │ 触发类型          │ 触发条件                            │
+  ├──────────────────┼─────────────────────────────────────┤
+  │ study_duration_30min │ 连续刷题30分钟 → 休息提醒Toast   │
+  │ study_duration_60min │ 连续刷题60分钟 → 强烈休息提醒Toast│
+  │ daily_milestone_50   │ 当日答对50题 → 撒花庆祝Toast    │
+  │ daily_milestone_100  │ 当日答对100题 → 王者庆祝Toast   │
+  └──────────────────┴─────────────────────────────────────┘
+
+  文案体系：
+  - 所有情绪文案集中在 packages/shared/src/constants/emotion-messages.ts
+  - 按场景分模块：首次使用 / 每日时间 / 考试倒计时 / 考前/考中/考后 / 答题反馈 / 休息提醒 / 里程碑
+  - 文案包含函数式模板（如 modalBody: (name) => `...${name}...`），支持动态插入用户名
+
+═══════════════════════════════════════════════════════════════════════════════
+七、数据流与架构
+═══════════════════════════════════════════════════════════════════════════════
+
+  启动流程:
+  1. npm run dev → concurrently 同时启动 server 和 web
+  2. server: tsx watch src/index.ts → initDb() 建表迁移 → Fastify.listen(3001)
+  3. web: vite → http://localhost:5173, /api 请求 proxy 到 3001
+
+  用户首次访问流程:
+  1. App.tsx 加载 → fetchUser() → GET /api/user/settings
+     返回 {name: '', examTime: null}
+  2. loaded=true → check() → GET /api/emotion/check
+     服务端检测 name 为空 → 返回 first_visit 触发
+  3. App.tsx 渲染 <NameInputModal /> 阻塞弹窗
+  4. 用户输入姓名 → setName() → acknowledge('first_visit')
+  5. 关闭弹窗后，检测到有 name 无 examTime → 渲染 <ExamTimeModal />
+  6. 用户设置考试时间 → 页面进入正常使用状态
+
+  刷题流程:
+  1. 首页选择题库 → 进入 PracticeSetupPage
+  2. 设置模式(顺序/随机) + 风格(做题/背题) + 范围(全部/错题/收藏) + 每题组数量
+  3. POST /api/practice/:bankId/start → 返回 questions[] + sessionId
+  4. 通过 router state 传题目列表到 QuizPage
+  5. QuizPage 中每个选项选择 → submitAnswer → 记录对错 + 错题入库
+  6. 连对追踪: correctStreak 答对+1, 答错归0
+  7. QuizPage 挂载时 startStudyTimer(), 卸载时 stopStudyTimer()
+
+  考试流程:
+  1. POST /api/exam/:bankId/start → 服务端随机抽题（≤100道，>100道抽100道）
+  2. 返回 examId + questions[] + timeLimitSec + passScore
+  3. ExamPage 倒计时，每题选择答案后 POST /api/exam/:examId/answer
+  4. 倒计时归零或手动交卷 → POST /api/exam/:examId/submit
+  5. 服务端计算 score/correctCount/wrongCount → 返回结果
+
+  前端状态管理策略:
+  - Zustand 纯内存存储，不做任何持久化（无 localStorage / sessionStorage）
+  - 页面刷新后所有答题状态清零，用户设置从服务端重新加载
+  - emotion-store 内部维护日期 key，跨日自动重置每日统计
+
+═══════════════════════════════════════════════════════════════════════════════
+八、开发命令
+═══════════════════════════════════════════════════════════════════════════════
+
+  环境要求: Node.js 18+, npm 9+
+
+  首次安装：
+    cd d:/robot
+    npm install
+
+  启动开发（前后端同时启动，推荐）：
+    npm run dev
+    → 后端 http://localhost:3001（tsx watch 自动重启）
+    → 前端 http://localhost:5173（Vite HMR 热更新）
+
+  单独启动：
+    npm run dev:server    ← 仅后端
+    npm run dev:web       ← 仅前端
+
+  构建生产包：
+    npm run build         ← shared → server → web 依次构建
+
+  类型检查：
+    npx tsc --noEmit -p packages/server
+    npx tsc --noEmit -p packages/web
+
+  共享包改动后：
+    # shared 包源码直接引用 (无 build 依赖)，前端 Vite resolve.alias
+    # 后端 tsx 直接 import，无需额外步骤
+
+═══════════════════════════════════════════════════════════════════════════════
+九、新用户部署 CheckList
+═══════════════════════════════════════════════════════════════════════════════
+
+  给别人部署或新电脑部署时，按以下步骤操作：
+
+  1. git clone https://github.com/admin2214/-.git
+     git checkout 小红花题库完善版
+
+  2. cd 到项目目录
+     npm install
+
+  3. 确保 packages/server/data/ 目录存在（initDb 会自动创建）
+     如果该目录下有旧的 .db 文件，删除它以获得全新的数据库
+
+  4. npm run dev
+     前端 http://localhost:5173
+     后端 http://localhost:3001
+
+  5. 首次访问 → 姓名输入弹窗 → 考试时间弹窗 → 即可正常使用
+
+  注意事项：
+  - *.db 文件已被 .gitignore, git clone 不会带入任何测试数据
+  - 首次启动 initDb() 自动建库建表 + 插入空用户记录(name='')
+  - 所有数据存在本地 SQLite 文件, 不会上传到任何远程服务器
+  - 端口 3001/5173 默认, 如需修改见 vite.config.ts 和 src/index.ts
+
+═══════════════════════════════════════════════════════════════════════════════
+十、关键文件速查表
+═══════════════════════════════════════════════════════════════════════════════
+
+  当你需要修改某个功能时，直接找对应的文件：
+
+  ┌──────────────────────────────────────────┬──────────────────────────────┐
+  │ 要做什么                                  │ 改哪个文件                    │
+  ├──────────────────────────────────────────┼──────────────────────────────┤
+  │ 新增/修改情绪触发类型                     │ shared: types/emotion.ts     │
+  │ 修改情绪文案                             │ shared: constants/emotion-   │
+  │                                          │ messages.ts                  │
+  │ 修改情绪触发逻辑/优先级                   │ server: services/emotion-    │
+  │                                          │ engine.ts                    │
+  │ 修改时间检测规则（时段/倒计时/考后窗口）   │ shared: utils/date-utils.ts  │
+  │ 新增/修改前端情绪弹窗组件                 │ web: components/emotion/     │
+  │ 修改数据库表结构                          │ server: db/schema.ts         │
+  │ 修改数据库初始化逻辑                      │ server: db/index.ts          │
+  │ 修改前端路由                              │ web: router.tsx              │
+  │ 修改页面                                 │ web: pages/*.tsx             │
+  │ 修改 API 接口                            │ server: routes/*.ts          │
+  │ 修改前端 API 调用                        │ web: api/*.ts                │
+  │ 修改前端全局状态                          │ web: stores/*.ts             │
+  │ 修改全局样式/主题/动画                    │ web: tailwind.config.ts +    │
+  │                                          │ styles/globals.css           │
+  │ 修改题库上传解析逻辑                      │ server: routes/upload.ts +   │
+  │                                          │ services/answer-matcher.ts   │
+  │ 修改考试规则(题数/时间/及格分)            │ server: routes/exam.ts       │
+  │ 修改前端构建/代理配置                     │ web: vite.config.ts          │
+  │ 添加依赖包                               │ 对应 package.json            │
+  └──────────────────────────────────────────┴──────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+十一、微调指南
+═══════════════════════════════════════════════════════════════════════════════
+
+  【新增一种情绪触发场景】需要改 4 个地方：
+  1. shared/src/types/emotion.ts — 在 EmotionTriggerType 联合类型中加新值
+  2. shared/src/constants/emotion-messages.ts — 定义触发时显示的文案
+  3. server/src/services/emotion-engine.ts — 在 checkEmotion() 中添加检测逻辑
+  4. web/src/App.tsx — 如果新触发需要特殊渲染，在条件分支中处理
+
+  【新增一个页面】需要改 2 个地方：
+  1. web/src/pages/ — 创建新页面组件
+  2. web/src/router.tsx — 在 routes 数组中添加路由
+
+  【修改 API 返回格式】需要改 2-3 个地方：
+  1. server/src/routes/ — 修改服务端返回
+  2. shared/src/types/ — 更新类型定义（如果有类型变更）
+  3. web/src/api/ — 更新前端 API 调用（如果路径/参数变化）
+
+  【新增一个数据库表】需要改 2 个地方：
+  1. server/src/db/schema.ts — 用 drizzle-orm 的 sqliteTable 定义新表
+  2. server/src/db/index.ts — 在 initDb() 的 raw SQL 中 ADD CREATE TABLE IF NOT EXISTS
+
+  【修改文案/消息】只需要改 1 个文件：
+  - shared/src/constants/emotion-messages.ts — 所有用户可见的文本都在这里
+
+  【修改颜色/主题】改 2 个文件：
+  - web/tailwind.config.ts — DaisyUI 主题色定义
+  - web/src/styles/globals.css — 自定义 CSS 变量和覆盖
+
+═══════════════════════════════════════════════════════════════════════════════
+十二、技术决策说明
+═══════════════════════════════════════════════════════════════════════════════
+
+  • 为什么用 sql.js 而不是 better-sqlite3？
+    → sql.js 是纯 JS/WASM 实现，不需要原生编译，跨平台零配置，
+      不会遇到 node-gyp 和 Python 依赖问题，适合快速分发给他人使用。
+
+  • 为什么用 Drizzle ORM + 手写 SQL 混合？
+    → Drizzle 负责类型安全的 CRUD 操作（代码中 db.select/insert/update），
+      建表/迁移用 raw SQL 跑在 sql.js 实例上，因为 drizzle-kit 与 sql.js
+      的兼容性不够稳定。实际运行时不需要 drizzle-kit 参与。
+
+  • 为什么不持久化前端状态？
+    → 所有数据存在服务端 SQLite，保证即使浏览器崩溃也不丢数据。
+      Zustand 只做会话内的 UI 状态管理，刷新即清零，避免 stale state。
+
+  • 为什么 shared 包不需要 build？
+    → Vite resolve.alias 和 tsx 都直接 import .ts 源文件，
+      开发和运行时即时编译，省去 shared 包的 watch/build 步骤。
+
+  • 为什么用 Fastify 而不是 Express？
+    → Fastify 原生支持 TypeScript、异步路由注册、插件系统，
+      性能更好，且自带 schema validation（虽然本项目未重度使用）。
+
+═══════════════════════════════════════════════════════════════════════════════
+十三、已知待办 / 未来方向
+═══════════════════════════════════════════════════════════════════════════════
+
+  - [ ] 桌宠陪伴角色 (详见 docs/ideas/desktop-pet.md)
+  - [ ] 多选题支持完善
+  - [ ] docx/pdf 文件上传解析完善（目前主要支持 txt 格式）
+  - [ ] 用户统计首页增强（总答题数/正确率/连续天数）
+  - [ ] Electron 桌面版（配合桌宠功能）
+
+═══════════════════════════════════════════════════════════════════════════════
+  项目仓库: https://github.com/admin2214/-/tree/小红花题库完善版
+  当前分支: 小红花题库完善版
+═══════════════════════════════════════════════════════════════════════════════
