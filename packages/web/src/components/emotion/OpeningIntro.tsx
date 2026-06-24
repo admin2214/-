@@ -10,6 +10,7 @@ export function OpeningIntro({ onComplete }: OpeningIntroProps) {
   const [phase, setPhase] = useState<'entering' | 'typing' | 'exploding'>('entering')
   const inputRef = useRef<HTMLInputElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const isComposing = useRef(false)
 
   const MAX_LENGTH = 9
 
@@ -109,7 +110,20 @@ export function OpeningIntro({ onComplete }: OpeningIntroProps) {
         type="text"
         className="absolute opacity-0 pointer-events-none"
         value={text}
-        onChange={(e) => setText(e.target.value.slice(0, MAX_LENGTH))}
+        onChange={(e) => {
+          // 中文输入法组合拼音时不截断，等 compositionend 再处理
+          const val = e.target.value
+          if (!isComposing.current) {
+            setText(val.slice(0, MAX_LENGTH))
+          } else {
+            setText(val)
+          }
+        }}
+        onCompositionStart={() => { isComposing.current = true }}
+        onCompositionEnd={(e) => {
+          isComposing.current = false
+          setText((e.target as HTMLInputElement).value.slice(0, MAX_LENGTH))
+        }}
         onKeyDown={handleKeyDown}
         disabled={phase === 'exploding'}
       />

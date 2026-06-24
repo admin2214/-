@@ -44,8 +44,24 @@ function parseQuestionsFromText(text: string): ParsedQuestion[] {
         continue
       }
 
-      const expMatch = lines[i].match(/^(?:解析|解释)[：:]\s*(.+)/)
-      if (expMatch) { explanation = expMatch[1]; i++; continue }
+      const expMatch = lines[i].match(/^(?:解析|解释)[：:]\s*(.*)/)
+      if (expMatch) {
+        explanation = expMatch[1] || ''
+        i++
+        // 持续收集后续多行解析内容
+        while (i < lines.length) {
+          // 遇到下一题标题 → 解析结束
+          if (/^(?:第\s*)?\d+\s*[\.\、\)）题]/.test(lines[i])) break
+          // 遇到选项行或答案行 → 不是解析内容，回退
+          if (/^([A-Da-d])\s*[\.\、\)）]/.test(lines[i])) break
+          if (/^(?:答案|正确答案)[：:]/.test(lines[i])) break
+          if (/^(?:解析|解释)[：:]/.test(lines[i])) { i++; continue }
+          // 追加到解析
+          explanation += '\n' + lines[i]
+          i++
+        }
+        continue
+      }
 
       if (/^(?:第\s*)?\d+\s*[\.\、\)）题]/.test(lines[i])) break
       // 非特殊行 → 追加到题干（处理多行题目）
